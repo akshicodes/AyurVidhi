@@ -1,3 +1,4 @@
+/* ── StepIndicator — AyurVidhi Design System v2 ── */
 .list {
   display: flex;
   align-items: center;
@@ -6,54 +7,82 @@
   padding: 0;
   list-style: none;
   font-size: var(--fs-sm);
+  font-family: var(--font-sans);
 }
+
+.compact {
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-xs);
+}
+
+.compact .marker {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.compact .step {
+  gap: 5px;
+}
+
+.compact .step:not(:last-child)::after {
+  width: 16px;
+}
+
 .step {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
 }
+
 .step:not(:last-child)::after {
   content: "";
   width: 28px;
   height: 1px;
   margin-left: var(--s-1);
-  background: var(--rule-strong);
+  background: var(--border-grey);
 }
+
 .marker {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--rule-strong);
-  font-family: var(--font-mono);
+  border: 1px solid var(--border-grey);
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
-  color: var(--ink-500);
+  font-weight: 700;
+  color: var(--muted-grey);
 }
+
 .label {
-  color: var(--ink-500);
+  color: var(--muted-grey);
+  font-weight: 500;
 }
 
 .active .marker {
-  border-color: var(--accent-600);
-  background: var(--accent-600);
-  color: var(--on-accent);
+  border-color: var(--ayur-green);
+  background: var(--ayur-green);
+  color: #fff;
 }
+
 .active .label {
-  color: var(--ink-900);
-  font-weight: 600;
+  color: var(--navy);
+  font-weight: 700;
 }
 
 .done .marker {
-  border-color: var(--accent-500);
-  color: var(--accent-700);
+  border-color: var(--leaf-green);
+  background: var(--light-green);
+  color: var(--ayur-green);
 }
+
 .done .label {
-  color: var(--ink-700);
+  color: var(--charcoal);
 }
 
 @media (max-width: 480px) {
-  .step:not(:last-child)::after {
-    width: 16px;
-  }
+  .step:not(:last-child)::after { width: 16px; }
 }

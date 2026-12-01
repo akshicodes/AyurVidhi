@@ -189,7 +189,7 @@ for every endpoint shape. The frontend builds each screen against these shapes.
 | `POST` | `/abs-check` | ABS second pass over Biodiversity Act + Rules |
 | ... | `/compare`, `/chunk/{id}`, `/corpus`, `/fees`, `/fees/estimate`, `/analytics`, `/languages`, `/translate`, `/state-rules`, `/draft-kinds`, `/feedback`, `/matters`, `/facilitator` | Regulatory detail, retrieval transparency, fees, localization, and workflow helpers |
 
-Interactive docs are served at `http://localhost:8000/docs` (OpenAPI).
+Interactive docs are served at `http://localhost:8002/docs` (OpenAPI).
 
 ## Getting started
 
@@ -214,7 +214,7 @@ cp .env.example .env                      # then edit — see below
 python -m scripts.build_index
 
 ./run.sh                                  # Windows: .\run.ps1  (or uvicorn app.main:app --reload)
-# -> http://localhost:8000/docs
+# -> http://localhost:8002/docs
 ```
 
 **`backend/.env`** — the only required setting is the Gemini keys:

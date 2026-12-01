@@ -9,10 +9,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import __version__
-from app.api.facilitator import router as facilitator_router
-from app.api.matters import router as matters_router
-from app.api.routes import router
+from . import __version__
+from .api.facilitator import router as facilitator_router
+from .api.matters import router as matters_router
+from .api.routes import router
 from app.config import get_settings
 from app.core.logging import configure_logging, get_logger
 

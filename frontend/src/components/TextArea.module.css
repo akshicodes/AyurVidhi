@@ -1,36 +1,44 @@
+/* ── TextArea — AyurVidhi Design System v2 ── */
 .field {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
 }
+
 .label {
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--ink-700);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
 }
+
 .input {
   width: 100%;
   padding: var(--s-4);
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--border-grey);
   border-radius: var(--r-md);
-  background: var(--surface-sunken);
+  background: var(--white);
   font: inherit;
-  color: var(--ink-900);
+  font-family: var(--font-sans);
+  color: var(--charcoal);
   line-height: 1.6;
   resize: vertical;
   transition:
     border-color var(--dur-1) var(--ease),
-    background var(--dur-1) var(--ease);
+    box-shadow var(--dur-1) var(--ease);
 }
+
 .input::placeholder {
   color: var(--ink-400);
 }
+
 .input:focus {
   outline: none;
-  border-color: var(--accent-500);
-  background: var(--surface);
+  border-color: var(--leaf-green);
+  box-shadow: 0 0 0 3px rgba(104, 168, 43, 0.15);
 }
+
 .hint {
   font-size: var(--fs-xs);
-  color: var(--ink-500);
+  color: var(--muted-grey);
 }

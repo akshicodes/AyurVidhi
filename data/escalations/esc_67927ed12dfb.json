@@ -1,0 +1,18 @@
+{
+  "id": "esc_67927ed12dfb",
+  "created_at": "2026-11-04T02:33:07+00:00",
+  "query": "Can a classical Ayurvedic formulation be patented?",
+  "jurisdiction": "india",
+  "formulation_category": null,
+  "context": null,
+  "retrieval_score": 0.0,
+  "self_confidence": "low",
+  "reason": "no_gemini",
+  "source": "query",
+  "matter_id": null,
+  "status": "open",
+  "answer": null,
+  "answer_citations": [],
+  "answered_at": null,
+  "faq_id": null
+}

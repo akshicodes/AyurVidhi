@@ -1,0 +1,27 @@
+{
+  "total_queries": 14,
+  "by_status": {
+    "escalate": 11,
+    "answered": 3
+  },
+  "by_jurisdiction": {
+    "india": 10,
+    "international": 4
+  },
+  "by_category": {
+    "unclassified": 2,
+    "classical": 6,
+    "cosmetic": 6
+  },
+  "top_sources": {
+    "WHO Good Manufacturing Practices for Pharmaceutical Products: Main Principles": 2,
+    "PIC/S Guide to Good Manufacturing Practice for Medicinal Products": 2
+  },
+  "abs_flag_count": 8,
+  "from_faq_count": 3,
+  "escalation_count": 11,
+  "by_day": {
+    "2026-11-04": 8,
+    "2026-11-22": 6
+  }
+}

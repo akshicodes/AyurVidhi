@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { matters as mattersApi, getStateRules, BASE_URL } from "../api/client";
+import { matters as mattersApi, BASE_URL } from "../api/client";
 import AppShell from "../components/AppShell";
 import Button from "../components/Button";
 import Badge from "../components/Badge";
@@ -13,7 +13,7 @@ import MatterDocuments from "../components/MatterDocuments";
 import ConfidenceMeter from "../components/ConfidenceMeter";
 import PassageDrawer from "../components/PassageDrawer";
 import TextArea from "../components/TextArea";
-import FormulationProfile from "../components/FormulationProfile";
+import AnswerSummary from "../components/AnswerSummary";
 import AnswerSkeleton from "../components/Skeleton";
 import styles from "./Matter.module.css";
 
@@ -28,13 +28,10 @@ export default function Matter() {
   const [query, setQuery] = useState("");
   const [asking, setAsking] = useState(false);
   const [viewing, setViewing] = useState(null);
-  const [notes, setNotes] = useState("");
-  const notesDirty = useRef(false);
   const [tab, setTab] = useState("questions");
   const [checklistBusy, setChecklistBusy] = useState(false);
   const [draftKinds, setDraftKinds] = useState([]);
   const [draftBusy, setDraftBusy] = useState(false);
-  const [stateRules, setStateRules] = useState(null);
 
   const load = useCallback(
     (signal) =>
@@ -42,7 +39,6 @@ export default function Matter() {
         .get(id, { signal })
         .then((m) => {
           setMatter(m);
-          if (!notesDirty.current) setNotes(m.notes || "");
         })
         .catch((err) => {
           if (err.name !== "AbortError") setError(err.message);
@@ -72,19 +68,8 @@ export default function Matter() {
       .draftKinds({ signal: ac.signal })
       .then(setDraftKinds)
       .catch(() => {});
-    getStateRules({ signal: ac.signal })
-      .then(setStateRules)
-      .catch(() => {});
     return () => ac.abort();
   }, []);
-
-  async function setMatterState(state) {
-    try {
-      setMatter(await mattersApi.update(id, { state: state || null }));
-    } catch (err) {
-      setError(err.message);
-    }
-  }
 
   async function generateDraft(kind) {
     setDraftBusy(true);
@@ -137,14 +122,6 @@ export default function Matter() {
     }
   }
 
-  async function runTkdl() {
-    try {
-      setMatter(await mattersApi.tkdlCheck(id));
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   async function ask(e) {
     e.preventDefault();
     const clean = query.trim();
@@ -159,16 +136,6 @@ export default function Matter() {
       setError(err.message);
     } finally {
       setAsking(false);
-    }
-  }
-
-  async function saveNotes() {
-    try {
-      const m = await mattersApi.update(id, { notes });
-      notesDirty.current = false;
-      setMatter(m);
-    } catch (err) {
-      setError(err.message);
     }
   }
 
@@ -191,10 +158,6 @@ export default function Matter() {
 
   async function setChecklistStatus(itemId, status) {
     setMatter(await mattersApi.setChecklistStatus(id, itemId, status));
-  }
-
-  async function saveProfile(profile) {
-    setMatter(await mattersApi.update(id, { profile }));
   }
 
   if (error && !matter) {
@@ -444,7 +407,7 @@ export default function Matter() {
                     {new Date(q.asked_at).toLocaleDateString()}
                   </span>
                 </div>
-                <p className={styles.a}>{q.answer}</p>
+                <AnswerSummary answer={q.answer} escalated={escalated} />
                 {q.doc_context?.length > 0 && (
                   <div className={styles.docStrip}>
                     <p className={styles.docStripHead}>
@@ -474,6 +437,7 @@ export default function Matter() {
                         key={c.excerpt_ref || `${c.source}-${c.section}-${i}`}
                         citation={c}
                         index={i}
+                        relevance="This provision is directly cited as support for the answer."
                         onView={() => setViewing(c)}
                       />
                     ))}
@@ -489,10 +453,18 @@ export default function Matter() {
         <aside className={styles.rail}>
           <section className={styles.railBlock}>
             <h2 className={styles.railTitle}>Formulation profile</h2>
-            <FormulationProfile
-              profile={matter.profile || {}}
-              onSave={saveProfile}
-            />
+            <p className={styles.railMuted}>
+              Add product details to improve the context used for future answers.
+            </p>
+            <a
+              className={styles.profileButton}
+              href={`/matters/${matter.id}/profile`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open formulation profile
+              <Icon name="external" size={14} />
+            </a>
           </section>
 
           <section className={styles.railBlock}>
@@ -510,109 +482,6 @@ export default function Matter() {
             )}
           </section>
 
-          <section className={styles.railBlock}>
-            <h2 className={styles.railTitle}>State &amp; ASU&amp;H licensing</h2>
-            <select
-              className={styles.stateSelect}
-              value={matter.state || ""}
-              onChange={(e) => setMatterState(e.target.value)}
-              disabled={!stateRules}
-            >
-              <option value="">Select state (optional)…</option>
-              {stateRules?.authorities.map((a) => (
-                <option key={a.key} value={a.key}>
-                  {a.state}
-                </option>
-              ))}
-            </select>
-            {matter.state &&
-              stateRules?.authorities
-                .filter((a) => a.key === matter.state)
-                .map((a) => (
-                  <div key={a.key} className={styles.stateAuth}>
-                    <p className={styles.stateAuthName}>{a.authority}</p>
-                    {a.portal_url && (
-                      <a
-                        href={a.portal_url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className={styles.stateAuthLink}
-                      >
-                        Licensing portal{" "}
-                        <Icon name="external" size={11} />
-                      </a>
-                    )}
-                    <p className={styles.tkdlNote}>{stateRules.note}</p>
-                  </div>
-                ))}
-          </section>
-
-          <section className={styles.railBlock}>
-            <h2 className={styles.railTitle}>TKDL prior-art check</h2>
-            {matter.tkdl ? (
-              <div className={styles.tkdl}>
-                <Badge tone="neutral">
-                  {matter.tkdl.status === "not_connected"
-                    ? "Not connected"
-                    : matter.tkdl.status}
-                </Badge>
-                <p className={styles.tkdlNote}>{matter.tkdl.note}</p>
-                {matter.tkdl.search_terms.length > 0 && (
-                  <p className={styles.tkdlTerms}>
-                    Search terms:{" "}
-                    {matter.tkdl.search_terms.map((t) => (
-                      <span key={t} className={styles.tkdlTerm}>
-                        {t}
-                      </span>
-                    ))}
-                  </p>
-                )}
-                <Button size="sm" variant="ghost" onClick={runTkdl}>
-                  Re-run
-                </Button>
-              </div>
-            ) : (
-              <div className={styles.tkdl}>
-                <p className={styles.railMuted}>
-                  Cross-check the formulation against the Traditional Knowledge
-                  Digital Library. The TKDL is access-controlled — this assembles
-                  the search terms and is honest that no connector is wired.
-                </p>
-                <Button size="sm" variant="secondary" onClick={runTkdl}>
-                  Run TKDL check
-                </Button>
-              </div>
-            )}
-          </section>
-
-          {matter.classification_rationale.length > 0 && (
-            <section className={styles.railBlock}>
-              <h2 className={styles.railTitle}>Classification path</h2>
-              <ul className={styles.rationale}>
-                {matter.classification_rationale.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className={styles.railBlock}>
-            <h2 className={styles.railTitle}>Notes</h2>
-            <TextArea
-              value={notes}
-              onChange={(e) => {
-                notesDirty.current = true;
-                setNotes(e.target.value);
-              }}
-              placeholder="Working notes for this matter…"
-              rows={4}
-            />
-            {notesDirty.current && (
-              <Button size="sm" variant="secondary" onClick={saveNotes}>
-                Save notes
-              </Button>
-            )}
-          </section>
         </aside>
       </div>
 

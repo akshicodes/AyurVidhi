@@ -1,75 +1,77 @@
+/* ── Button — AyurVidhi Design System v2 ── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: -0.005em;
   cursor: pointer;
   transition:
     background var(--dur-1) var(--ease),
     border-color var(--dur-1) var(--ease),
     color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
     transform var(--dur-1) var(--ease);
   white-space: nowrap;
+  letter-spacing: 0;
 }
-.btn:active {
-  transform: translateY(1px);
-}
+.btn:active { transform: translateY(1px); }
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.4;
   transform: none;
 }
-.btn svg {
-  flex: none;
-}
+.btn svg { flex: none; }
 
+/* Sizes */
 .md {
-  padding: 11px 20px;
+  padding: 12px 22px;
   font-size: var(--fs-base);
 }
 .sm {
-  padding: 7px 12px;
+  padding: 7px 14px;
   font-size: var(--fs-sm);
 }
 
+/* Primary — Ayur Green fill */
 .primary {
-  background: var(--accent-700);
-  color: var(--on-accent);
-  box-shadow: 0 1px 2px rgba(22, 33, 28, 0.12);
+  background: var(--ayur-green);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
 }
 .primary:not(:disabled):hover {
-  background: var(--accent-600);
-  box-shadow: 0 4px 12px rgba(28, 94, 67, 0.22);
+  background: #0a4326;
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 .primary:not(:disabled):active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(22, 33, 28, 0.12);
+  box-shadow: var(--shadow-sm);
 }
 
+/* Secondary — white with border */
 .secondary {
-  background: var(--surface);
-  border-color: var(--rule-strong);
-  color: var(--ink-800);
+  background: var(--white);
+  border-color: var(--border-grey);
+  color: var(--navy);
 }
 .secondary:not(:disabled):hover {
-  border-color: var(--accent-500);
-  color: var(--accent-700);
+  border-color: var(--ayur-green);
+  color: var(--ayur-green);
 }
 
+/* Ghost */
 .ghost {
   background: transparent;
-  color: var(--accent-700);
+  color: var(--ayur-green);
   padding-left: 4px;
   padding-right: 4px;
 }
 .ghost:not(:disabled):hover {
-  color: var(--accent-600);
+  color: #0a4326;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

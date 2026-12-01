@@ -114,8 +114,9 @@ def _run_query_uncached(req: QueryRequest) -> QueryResponse:
         ],
     )
 
-    # High-stakes questions (FTO / infringement / "is my product legal") never
-    # get a retrieval answer, however good the retrieval looks — they escalate.
+    # Fact-specific disputes (FTO / infringement / liability) never get a
+    # retrieval answer. Statutory explainers, including classical-formulation
+    # patent questions, remain eligible for grounded guidance.
     if safety.is_high_stakes(req.query):
         logger.info("high-stakes question — forced escalate: %r", req.query)
         return QueryResponse(

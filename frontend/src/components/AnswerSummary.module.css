@@ -1,0 +1,90 @@
+.summary {
+  display: grid;
+  gap: var(--s-3);
+}
+.statusPill {
+  justify-self: start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--escalate-50);
+  color: var(--escalate-700);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.questionHeading {
+  margin: var(--s-2) 0 0;
+  color: var(--ink-900);
+  font-size: var(--fs-xl);
+  line-height: 1.25;
+}
+.conclusion {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+.nextStep {
+  padding: var(--s-3) var(--s-4);
+  border-left: 3px solid var(--leaf-green);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--surface-sunken);
+}
+.label,
+.heading {
+  display: block;
+  margin: 0 0 var(--s-2);
+  color: var(--ink-500);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.nextStep p {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.nextButton {
+  margin-top: var(--s-3);
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--accent-700);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.nextButton:hover {
+  background: var(--navy);
+}
+.heading {
+  color: var(--ink-700);
+}
+.list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--s-2);
+  color: var(--ink-800);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+}
+.details {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s-3);
+  color: var(--ink-700);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.details summary {
+  color: var(--accent-700);
+  cursor: pointer;
+  font-weight: 700;
+}
+.details p {
+  margin: var(--s-3) 0 0;
+  white-space: pre-wrap;
+}

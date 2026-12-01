@@ -1,0 +1,63 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--s-6);
+  color: var(--accent-700);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.header {
+  max-width: 720px;
+  margin-bottom: var(--s-6);
+}
+.eyebrow,
+.cardLabel {
+  margin: 0 0 var(--s-2);
+  color: var(--accent-700);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.header h1 {
+  margin: 0;
+  color: var(--navy);
+  font-family: var(--font-serif);
+  font-size: var(--fs-2xl);
+}
+.header p:last-child {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-500);
+  line-height: 1.6;
+}
+.card {
+  max-width: 760px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-bottom: var(--s-5);
+  margin-bottom: var(--s-5);
+  border-bottom: 1px solid var(--rule);
+}
+.cardHeader h2 {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: var(--fs-xl);
+}
+.cardLabel {
+  margin-bottom: 4px;
+  color: var(--ink-500);
+}
+.error {
+  color: var(--flag-700);
+}

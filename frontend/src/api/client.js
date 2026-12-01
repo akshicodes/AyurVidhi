@@ -3,7 +3,7 @@
 // as breaking and update this file + the screens that read it.
 
 const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8002"
 ).replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -66,11 +66,27 @@ export function classify(answers, opts) {
   return postJson("/classify", { answers }, opts);
 }
 
+// POST /classify/chat — conversational slot-filling formulation assistant.
+export function classifyChat(
+  { message, history = [], currentSlots = {} },
+  opts,
+) {
+  return postJson(
+    "/classify/chat",
+    {
+      message,
+      history,
+      current_slots: currentSlots,
+    },
+    opts,
+  );
+}
+
 // POST /query — the main RAG call.
 // -> { answer, citations[{source,section,excerpt_ref}], confidence{retrieval_score,
 //      self_confidence,status}, abs_flag, abs_note }
 export function query(
-  { query: q, jurisdiction = "india", formulationCategory = null },
+  { query: q, jurisdiction = "india", formulationCategory = null, context = null },
   opts,
 ) {
   return postJson(
@@ -79,6 +95,7 @@ export function query(
       query: q,
       jurisdiction,
       formulation_category: formulationCategory,
+      context,
     },
     opts,
   );

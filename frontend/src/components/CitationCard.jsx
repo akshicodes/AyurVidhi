@@ -4,12 +4,13 @@ import styles from "./CitationCard.module.css";
 
 /** citation: { source, section, excerpt_ref, source_url, as_of, amended_by };
  *  onView?: () => void */
-export default function CitationCard({ citation, index, onView }) {
+export default function CitationCard({ citation, index, onView, relevance }) {
   const { source, section, excerpt_ref, source_url, as_of, amended_by } =
     citation;
   const label = /^\s*(section|article)/i.test(section)
     ? section
     : `Section ${section}`;
+  const title = citation.provision_title || "Legal provision cited in answer";
   const clickable = Boolean(excerpt_ref && onView);
   const spotlight = useSpotlight();
 
@@ -26,7 +27,11 @@ export default function CitationCard({ citation, index, onView }) {
       <span className={styles.num}>{index + 1}</span>
       <span className={styles.body}>
         <span className={styles.section}>{label}</span>
+        <span className={styles.provision}>{title}</span>
         <span className={styles.source}>{source}</span>
+        <span className={styles.relevance}>
+          {relevance || "This provision supports the legal analysis above."}
+        </span>
         {(as_of || amended_by) && (
           <span className={styles.currency}>
             {amended_by && (
@@ -40,7 +45,7 @@ export default function CitationCard({ citation, index, onView }) {
         <span className={styles.links}>
           {clickable && (
             <span className={styles.view}>
-              View passage <Icon name="arrowRight" size={13} />
+              View legal passage <Icon name="arrowRight" size={13} />
             </span>
           )}
           {source_url && (

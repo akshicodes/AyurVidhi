@@ -17,6 +17,7 @@ import CaseNotes from "../components/CaseNotes";
 import PassageDrawer from "../components/PassageDrawer";
 import FeedbackWidget from "../components/FeedbackWidget";
 import RetrievalDetails from "../components/RetrievalDetails";
+import AnswerSummary from "../components/AnswerSummary";
 import AnswerSkeleton from "../components/Skeleton";
 import styles from "./Result.module.css";
 
@@ -29,6 +30,7 @@ export default function Result() {
   const formulationLabel =
     location.state?.formulationLabel || formulationCategory || "Not classified";
   const question = location.state?.query || "";
+  const formulationContext = location.state?.formulationContext || null;
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,12 @@ export default function Result() {
     setLoading(true);
     setError(null);
     runQuery(
-      { query: question, jurisdiction, formulationCategory },
+      {
+        query: question,
+        jurisdiction,
+        formulationCategory,
+        context: formulationContext,
+      },
       { signal: controller.signal },
     )
       .then(setData)
@@ -82,7 +89,12 @@ export default function Result() {
   const staleCitations = (data?.citations || []).filter((c) => c.amended_by);
 
   return (
-    <AppShell context={{ jurisdiction, formulationLabel }} width="wide">
+    <AppShell
+      context={{ jurisdiction, formulationLabel }}
+      width="wide"
+      hideFooter
+      className={styles.resultPage}
+    >
       <Button
         variant="ghost"
         size="sm"
@@ -93,7 +105,7 @@ export default function Result() {
         Edit question
       </Button>
 
-      <StepIndicator current={2} />
+      <StepIndicator current={2} compact />
 
       <p className={styles.question}>{question}</p>
 
@@ -122,6 +134,29 @@ export default function Result() {
           </Button>
         </div>
       )}
+
+      <div className={styles.footActions}>
+        {question && (
+          <Button
+            variant="secondary"
+            onClick={() =>
+              navigate("/compare", {
+                state: { query: question, formulationCategory },
+              })
+            }
+          >
+            <Icon name="globe" size={15} />
+            Compare India &amp; International
+          </Button>
+        )}
+        <Button
+          className={styles.newQuery}
+          variant="secondary"
+          onClick={() => navigate("/")}
+        >
+          Start a new query
+        </Button>
+      </div>
 
       {loading && <AnswerSkeleton />}
 
@@ -166,7 +201,13 @@ export default function Result() {
               />
               {xlate && !showEnglish ? (
                 <>
-                  <p className={styles.answer}>{xlate.text}</p>
+                  <AnswerSummary
+                    answer={xlate.text}
+                    escalated={escalated}
+                    heading={question}
+                    onNext={() => navigate("/ask", { state: location.state })}
+                    nextLabel="Ask a follow-up question"
+                  />
                   <p className={styles.escalateNote}>
                     Machine translation into {langName}. Citations and quoted law
                     stay in English.{" "}
@@ -180,13 +221,30 @@ export default function Result() {
                   </p>
                 </>
               ) : !escalated && data.claims?.length ? (
-                <ClaimList
-                  claims={data.claims}
-                  citations={data.citations}
-                  onCite={setViewing}
-                />
+                <>
+                  <AnswerSummary
+                    answer={data.answer}
+                    heading={question}
+                    onNext={() => navigate("/ask", { state: location.state })}
+                    nextLabel="Ask a follow-up question"
+                  />
+                  <details className={styles.supportingClaims}>
+                    <summary>View supporting claims</summary>
+                    <ClaimList
+                      claims={data.claims}
+                      citations={data.citations}
+                      onCite={setViewing}
+                    />
+                  </details>
+                </>
               ) : (
-                <p className={styles.answer}>{data.answer}</p>
+                <AnswerSummary
+                  answer={data.answer}
+                  escalated={escalated}
+                  heading={question}
+                  onNext={() => navigate("/ask", { state: location.state })}
+                  nextLabel="Ask a follow-up question"
+                />
               )}
               {xlate && showEnglish && (
                 <button
@@ -317,6 +375,7 @@ export default function Result() {
                       key={c.excerpt_ref || `${c.source}-${c.section}-${i}`}
                       citation={c}
                       index={i}
+                      relevance="This provision is directly cited as support for the answer."
                       onView={() => setViewing(c)}
                     />
                   ))}
@@ -331,29 +390,6 @@ export default function Result() {
           </aside>
         </div>
       )}
-
-      <div className={styles.footActions}>
-        {question && (
-          <Button
-            variant="secondary"
-            onClick={() =>
-              navigate("/compare", {
-                state: { query: question, formulationCategory },
-              })
-            }
-          >
-            <Icon name="globe" size={15} />
-            Compare India &amp; International
-          </Button>
-        )}
-        <Button
-          className={styles.newQuery}
-          variant="secondary"
-          onClick={() => navigate("/")}
-        >
-          Start a new query
-        </Button>
-      </div>
 
       <PassageDrawer citation={viewing} onClose={() => setViewing(null)} />
     </AppShell>

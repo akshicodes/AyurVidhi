@@ -21,6 +21,7 @@ export default function Ask() {
   const formulationCategory = location.state?.formulationCategory || null;
   const formulationLabel =
     location.state?.formulationLabel || formulationCategory || "Not classified";
+  const formulationContext = location.state?.formulationContext || null;
 
   const [query, setQuery] = useState("");
 
@@ -33,6 +34,7 @@ export default function Ask() {
         jurisdiction,
         formulationCategory,
         formulationLabel,
+        formulationContext,
         query: clean,
       },
     });

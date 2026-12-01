@@ -40,4 +40,22 @@ ESCALATE_NOTE = (
 
 
 def is_high_stakes(query: str) -> bool:
-    return bool(_PATTERN.search(query or ""))
+    """Return true for fact-specific disputes, not ordinary statute lookups.
+
+    Questions about whether a documented classical formulation can be patented
+    are answered as legal-framework explainers; they are not FTO or infringement
+    opinions and should not be forced into the facilitator path.
+    """
+    normalized = query or ""
+    classical_patent_lookup = (
+        re.search(r"\b(can|may|could)\s+(i|we|one)\s+patent\b", normalized, re.I)
+        and re.search(
+            r"\b(classical|traditional|ayurvedic|charaka|sushruta|samhita|"
+            r"traditional knowledge|section\s*3\s*\(\s*p\s*\))\b",
+            normalized,
+            re.I,
+        )
+    )
+    if classical_patent_lookup:
+        return False
+    return bool(_PATTERN.search(normalized))

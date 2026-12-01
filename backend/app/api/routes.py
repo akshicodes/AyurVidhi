@@ -17,6 +17,8 @@ from app.schemas import (
     AbsCheckResponse,
     ChunkResponse,
     AnalyticsSummary,
+    ClassifyChatRequest,
+    ClassifyChatResponse,
     ClassifyRequest,
     ClassifyResponse,
     CompareRequest,
@@ -39,6 +41,7 @@ from app.schemas import (
 )
 from app.services import abs_helper, coverage, feedback, pipeline
 from app.services.classifier import classify
+from app.services.classifier_chat import chat_classify
 
 router = APIRouter()
 
@@ -59,6 +62,11 @@ def health() -> dict:
 @router.post("/classify", response_model=ClassifyResponse)
 def post_classify(req: ClassifyRequest) -> ClassifyResponse:
     return classify(req.answers)
+
+
+@router.post("/classify/chat", response_model=ClassifyChatResponse)
+def post_classify_chat(req: ClassifyChatRequest) -> ClassifyChatResponse:
+    return chat_classify(req)
 
 
 @router.post("/query", response_model=QueryResponse)

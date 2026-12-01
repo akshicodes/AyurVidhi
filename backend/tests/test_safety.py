@@ -14,3 +14,9 @@ def test_allows_plain_statute_lookups():
     assert not is_high_stakes("What is the term of a patent in India?")
     assert not is_high_stakes("What does section 3(p) of the Patents Act say?")
     assert not is_high_stakes("Do I need NBA approval before filing a patent using a biological resource?")
+
+
+def test_allows_classical_formulation_patent_explanation():
+    assert not is_high_stakes(
+        "Can I patent this Ashwagandha formulation in India even after it is in Charaka Samhita?"
+    )

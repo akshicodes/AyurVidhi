@@ -63,12 +63,22 @@ class GeminiClient:
 
     @property
     def is_configured(self) -> bool:
-        return bool(self._keys) and self._sdk is not None
+        real_keys = [
+            k for k in self._keys
+            if not k.lower().startswith("key") and "example" not in k.lower()
+        ]
+        return bool(real_keys) and self._sdk is not None
 
     def _ordered_keys(self) -> list[tuple[int, str]]:
         """Keys starting from the current cursor, so we resume where we left off."""
-        n = len(self._keys)
-        return [((self._cursor + i) % n, self._keys[(self._cursor + i) % n]) for i in range(n)]
+        keys = [
+            k for k in self._keys
+            if not k.lower().startswith("key") and "example" not in k.lower()
+        ]
+        n = len(keys)
+        if n == 0:
+            return []
+        return [((self._cursor + i) % n, keys[(self._cursor + i) % n]) for i in range(n)]
 
     def generate_json(
         self,

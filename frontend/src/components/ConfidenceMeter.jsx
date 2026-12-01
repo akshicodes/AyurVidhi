@@ -8,13 +8,14 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 export default function ConfidenceMeter({ confidence }) {
   if (!confidence) return null;
   const { retrieval_score = 0, self_confidence, status } = confidence;
-  const pct = Math.round(Math.min(1, Math.max(0, retrieval_score)) * 100);
+  // Retrieval overlap is evidence strength, not model certainty.
+  const pct = Math.min(95, Math.round(Math.min(1, Math.max(0, retrieval_score)) * 100));
   const answered = status === "answered";
 
   return (
     <div className={styles.wrap}>
       <div className={styles.row}>
-        <span className={styles.label}>Retrieval match</span>
+        <span className={styles.label}>Source match</span>
         <span className={styles.value}>{pct}%</span>
       </div>
       <div className={styles.track}>
@@ -24,7 +25,8 @@ export default function ConfidenceMeter({ confidence }) {
         />
       </div>
       <p className={styles.meta}>
-        Model self-confidence: <strong>{self_confidence}</strong>
+        Evidence overlap only — not a certainty score.{" "}
+        <strong>{self_confidence}</strong>
       </p>
     </div>
   );

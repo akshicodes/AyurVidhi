@@ -71,13 +71,23 @@ export default function Fees() {
   );
 
   const total = itemsTotal + renewals;
+  const selectedItems = schedule
+    ? schedule.items.filter((it) => picked[it.code]).length +
+      (picked.__renewal ? 1 : 0)
+    : 0;
+
+  function clearSelection() {
+    setPicked({});
+    setRFrom(3);
+    setRTo(20);
+  }
 
   return (
     <AppShell width="wide">
       <PageIntro eyebrow="Tools" title="Fee calculator">
-        Statutory patent and GI fees at e-filing rates. Attorney charges are not
-        included; government fees change by amendment — always confirm against
-        the current schedule.
+        Estimate official government fees for an Indian patent or geographical
+        indication application. Choose what you need, and the calculator adds
+        the selected amounts.
       </PageIntro>
 
       {error && <p className={styles.error}>{error}</p>}
@@ -91,6 +101,13 @@ export default function Fees() {
       {schedule && (
         <div className={styles.grid}>
           <div className={styles.controls}>
+            <div className={styles.stepIntro}>
+              <span className={styles.stepNumber}>1</span>
+              <div>
+                <h2>Choose an application type</h2>
+                <p>Switch between patent and GI fee schedules.</p>
+              </div>
+            </div>
             <SegmentedControl
               options={data.schedules.map((s) => ({
                 value: s.track,
@@ -103,7 +120,7 @@ export default function Fees() {
 
             {schedule.entities.length > 1 && (
               <label className={styles.field}>
-                <span>Applicant category</span>
+                <span><b>2.</b> Applicant category</span>
                 <select
                   value={entity}
                   onChange={(e) => setEntity(e.target.value)}
@@ -118,7 +135,7 @@ export default function Fees() {
             )}
 
             <fieldset className={styles.items}>
-              <legend>Items</legend>
+              <legend><span>3.</span> Select the services you need</legend>
               {schedule.items.map((it) => (
                 <label key={it.code} className={styles.item}>
                   <input
@@ -181,11 +198,24 @@ export default function Fees() {
                 </div>
               )}
             </fieldset>
+            {selectedItems > 0 && (
+              <button type="button" className={styles.clear} onClick={clearSelection}>
+                Clear selected services
+              </button>
+            )}
           </div>
 
           <aside className={styles.summary}>
             <Card>
-              <CardHeader eyebrow={schedule.title} title={rupees(total)} />
+              <CardHeader
+                eyebrow="Estimated government fee"
+                title={rupees(total)}
+                aside={<span className={styles.selectedCount}>{selectedItems} selected</span>}
+              />
+              <p className={styles.summaryTitle}>{schedule.title}</p>
+              <p className={styles.summaryHelp}>
+                Select a service on the left to add it to this estimate.
+              </p>
               <p className={styles.meta}>
                 {schedule.source}
                 {schedule.source_url && (

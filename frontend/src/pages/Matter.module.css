@@ -260,6 +260,24 @@
   font-size: var(--fs-sm);
   color: var(--ink-400);
 }
+.profileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 10px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--accent-700);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.profileButton:hover {
+  border-color: var(--accent-500);
+  background: var(--surface-sunken);
+}
 .rationale {
   margin: 0;
   padding-left: 1.1rem;

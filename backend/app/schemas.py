@@ -61,6 +61,41 @@ class ClassifyResponse(BaseModel):
 
 
 # --------------------------------------------------------------------------- #
+# /classify/chat — conversational slot-filling assistant
+# --------------------------------------------------------------------------- #
+class ChatMessage(BaseModel):
+    role: str  # "user" | "assistant"
+    content: str
+
+
+class FormulationSlots(BaseModel):
+    intended_use: Optional[str] = None  # "therapeutic" | "ayurveda_aahar" | "cosmetic" | "unknown"
+    is_classical_text_formula: Optional[bool] = None
+    textual_source: Optional[str] = None  # authoritative Ayurvedic text, formulation, or verse reference
+    all_ingredients_textual: Optional[bool] = None
+    active_type: Optional[str] = None  # "crude_herbal" | "standardized_extract" | "synthetic_or_nce" | "unknown"
+    key_ingredients: list[str] = Field(default_factory=list)
+    dosage_form: Optional[str] = None  # "oil", "syrup", "capsule", "tablet", "powder", "cream", etc.
+    novel_features: Optional[str] = None
+
+
+class ClassifyChatRequest(BaseModel):
+    message: str
+    history: list[ChatMessage] = Field(default_factory=list)
+    current_slots: FormulationSlots = Field(default_factory=FormulationSlots)
+
+
+class ClassifyChatResponse(BaseModel):
+    reply: str
+    quick_options: list[str] = Field(default_factory=list)
+    slots: FormulationSlots = Field(default_factory=FormulationSlots)
+    complete: bool = False
+    formulation_category: Optional[FormulationCategory] = None
+    rationale: list[str] = Field(default_factory=list)
+    legal_posture: Optional[str] = None
+
+
+# --------------------------------------------------------------------------- #
 # /query
 # --------------------------------------------------------------------------- #
 class QueryRequest(BaseModel):

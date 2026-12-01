@@ -1,0 +1,148 @@
+|-- .claude/
+  |-- skills/
+    |-- legal-corpus-ingestion/
+|-- .github/
+  |-- workflows/
+    |-- backend.yml
+|-- assets/
+  |-- BabySharks.png
+  |-- demo-loop.gif
+  |-- Guardreails _and_rag.png
+  |-- HybridRetrival.png
+  |-- Ingestion.png
+  |-- ip-sakti-sahayak-citation-grounded-rag.gif
+  |-- Querry_flow.png
+|-- backend/
+  |-- .pytest_cache/
+    |-- v/
+    |-- .gitignore
+    |-- CACHEDIR.TAG
+    |-- README.md
+  |-- app/
+    |-- api/
+    |-- core/
+    |-- llm/
+    |-- retrieval/
+    |-- services/
+    |-- store/
+    |-- __init__.py
+    |-- config.py
+    |-- main.py
+    |-- schemas.py
+  |-- data/
+    |-- cache/
+    |-- chroma/
+    |-- escalations/
+    |-- matters/
+    |-- processed/
+    |-- amendments.json
+    |-- amendments.json.example
+    |-- analytics.json
+    |-- gold_questions.json
+  |-- scripts/
+    |-- __init__.py
+    |-- build_index.py
+    |-- ingest_corpus.py
+    |-- warm_cache.py
+  |-- tests/
+    |-- __init__.py
+    |-- conftest.py
+    |-- test_amendments.py
+    |-- test_analytics.py
+    |-- test_caselaw.py
+    |-- test_chunk.py
+    |-- test_classifier_chat.py
+    |-- test_classify.py
+    |-- test_compare.py
+    |-- test_compare_international_faq.py
+    |-- test_coverage.py
+    |-- test_deadlines.py
+    |-- test_doc_extract.py
+    |-- test_drafts.py
+    |-- test_expansion.py
+    |-- test_facilitator.py
+    |-- test_faq_international.py
+    |-- test_feedback.py
+    |-- test_fees.py
+    |-- test_generation_claims.py
+    |-- test_health.py
+    |-- test_jurisdiction.py
+    |-- test_matter_docs.py
+    |-- test_matters.py
+    |-- test_query_cache.py
+    |-- test_query_contract.py
+    |-- test_safety.py
+    |-- test_state_rules.py
+    |-- test_tkdl.py
+    |-- test_translate.py
+  |-- .env
+  |-- .env.example
+  |-- .gitattributes
+  |-- .gitignore
+  |-- __init__.py
+  |-- pytest.ini
+  |-- README.md
+  |-- requirements.txt
+  |-- requirements-gpu.txt
+  |-- run.ps1
+  |-- run.sh
+|-- corpus/
+  |-- india/
+    |-- 01_patents_act_1970/
+    |-- 02_biological_diversity_act/
+    |-- 03_drugs_cosmetics/
+    |-- 04_ayurveda_aahara/
+    |-- 05_trade_marks/
+    |-- 06_geographical_indications/
+    |-- .DS_Store
+  |-- international/
+    |-- 07_trips/
+    |-- 08_cbd_nagoya/
+    |-- .DS_Store
+  |-- preprocessing_corpus/
+    |-- cleaned_corpus/
+    |-- pdfs/
+    |-- process.py
+  |-- README.md
+|-- data/
+  |-- escalations/
+    |-- esc_1582c71abcbf.json
+    |-- esc_67927ed12dfb.json
+    |-- esc_d939067af302.json
+    |-- esc_e04e4f936f4b.json
+    |-- esc_f63082db9d12.json
+  |-- analytics.json
+|-- frontend/
+  |-- public/
+    |-- favicon.svg
+    |-- hero-ayurveda.png
+    |-- icons.svg
+  |-- src/
+    |-- api/
+    |-- components/
+    |-- hooks/
+    |-- i18n/
+    |-- pages/
+    |-- styles/
+    |-- App.jsx
+    |-- main.jsx
+  |-- .env
+  |-- .env.example
+  |-- .gitignore
+  |-- eslint.config.js
+  |-- index.html
+  |-- package.json
+  |-- package-lock.json
+  |-- README.md
+  |-- vite.config.js
+|-- .DS_Store
+|-- .gitattributes
+|-- .gitignore
+|-- ARCHITECTURE.md
+|-- AYURVIDHI_MENTOR_PRESENTATION.md
+|-- CLAUDE.md
+|-- PRD_Tech_Team_IP-SAKTI-Sahayak.md
+|-- PRODUCT_ROADMAP.md
+|-- README.md
+|-- RUNBOOK.md
+|-- STATUS.md

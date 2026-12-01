@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
+import LandingPage from "./pages/LandingPage";
 import Classify from "./pages/Classify";
 import Ask from "./pages/Ask";
 import Result from "./pages/Result";
@@ -10,17 +11,19 @@ import Compare from "./pages/Compare";
 import Fees from "./pages/Fees";
 import Facilitator from "./pages/Facilitator";
 import Analytics from "./pages/Analytics";
+import FormulationProfilePage from "./pages/FormulationProfilePage";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/classify" element={<Classify />} />
         <Route path="/ask" element={<Ask />} />
         <Route path="/result" element={<Result />} />
         <Route path="/matters" element={<Matters />} />
         <Route path="/matters/:id" element={<Matter />} />
+        <Route path="/matters/:id/profile" element={<FormulationProfilePage />} />
         <Route path="/coverage" element={<Coverage />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/fees" element={<Fees />} />

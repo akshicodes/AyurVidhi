@@ -1,23 +1,50 @@
 .back {
-  margin-bottom: var(--s-4);
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+  min-height: 28px;
+}
+
+.resultPage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: calc(100dvh - var(--header-h) - var(--nav-h));
+  overflow: hidden;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.resultPage :global(.stepIndicator) {
+  flex: 0 0 auto;
+  transform: scale(0.82);
+  transform-origin: left center;
+  margin: 0 0 2px;
 }
 
 .question {
-  margin-bottom: var(--s-6);
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0 0 10px;
   padding-left: var(--s-4);
   border-left: 2px solid var(--accent-500);
   font-family: var(--font-serif);
-  font-size: var(--fs-xl);
+  font-size: clamp(15px, 1.4vw, 20px);
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.25;
   color: var(--ink-900);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .grid {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 288px;
   gap: var(--s-6);
-  align-items: start;
+  align-items: stretch;
   animation: rise var(--dur-3) var(--ease);
 }
 .main {
@@ -25,6 +52,14 @@
   flex-direction: column;
   gap: var(--s-4);
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
+.main > * {
+  flex: 0 0 auto;
 }
 
 .answer {
@@ -33,6 +68,17 @@
   color: var(--ink-800);
   white-space: pre-wrap;
   max-width: 64ch;
+}
+.supportingClaims {
+  margin-top: var(--s-4);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s-3);
+}
+.supportingClaims summary {
+  color: var(--accent-700);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 .staleList {
   margin: var(--s-2) 0 0;
@@ -76,8 +122,10 @@
 }
 
 .rail {
-  position: sticky;
-  top: calc(var(--header-h) + var(--s-4));
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
   gap: var(--s-5);
@@ -135,21 +183,31 @@
   margin-top: var(--s-4);
 }
 .footActions {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3);
-  margin: var(--s-7) 0 var(--s-4);
+  margin: 0 0 10px;
 }
 .newQuery {
   margin: 0;
 }
 
 @media (max-width: 860px) {
+  .resultPage {
+    height: auto;
+    min-height: calc(100dvh - var(--header-h) - var(--nav-h));
+    overflow: visible;
+  }
   .grid {
     grid-template-columns: 1fr;
+    flex: 0 0 auto;
   }
   .rail {
-    position: static;
+    max-height: 420px;
     flex-direction: column-reverse;
+  }
+  .main {
+    overflow: visible;
   }
 }

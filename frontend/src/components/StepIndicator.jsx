@@ -6,9 +6,12 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 const STEPS = ["Classify", "Question", "Answer"];
 
 /** current: 0-based index of the active step. */
-export default function StepIndicator({ current = 0 }) {
+export default function StepIndicator({ current = 0, className, compact = false }) {
   return (
-    <ol className={styles.list} aria-label="Progress">
+    <ol
+      className={`${styles.list} ${compact ? styles.compact : ""} ${className || ""}`}
+      aria-label="Progress"
+    >
       {STEPS.map((label, i) => {
         const state =
           i < current ? "done" : i === current ? "active" : "upcoming";

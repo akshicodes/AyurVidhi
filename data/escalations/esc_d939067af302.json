@@ -1,0 +1,18 @@
+{
+  "id": "esc_d939067af302",
+  "created_at": "2026-11-04T02:44:06+00:00",
+  "query": "What Ayurvedic manufacturing licence and GMP requirements apply?",
+  "jurisdiction": "india",
+  "formulation_category": "classical",
+  "context": null,
+  "retrieval_score": 0.0,
+  "self_confidence": "low",
+  "reason": "no_gemini",
+  "source": "query",
+  "matter_id": null,
+  "status": "open",
+  "answer": null,
+  "answer_citations": [],
+  "answered_at": null,
+  "faq_id": null
+}
