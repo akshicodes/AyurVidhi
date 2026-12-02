@@ -131,7 +131,20 @@ class HybridRetriever:
 
         fused.sort(key=lambda r: r.score, reverse=True)
         top = fused[:top_k]
-        top_score = top[0].score if top else 0.0
+        if not top:
+            return top, 0.0
+
+        # Compute an un-inflated confidence signal instead of min-max stretched
+        # ranking scores (which otherwise force top_score near 1.0 on every query).
+        best = top[0]
+        if self._vector.ready and self._bm25.ready:
+            bm25_bounded = min(1.0, best.bm25_score / 15.0)
+            top_score = 0.75 * best.vector_score + 0.25 * bm25_bounded
+        elif self._vector.ready:
+            top_score = best.vector_score
+        else:
+            top_score = min(1.0, best.bm25_score / 15.0)
+        top_score = max(0.0, min(0.95, top_score))
         return top, top_score
 
     def _jurisdiction_ids(

@@ -154,25 +154,6 @@ def _run_query_uncached(req: QueryRequest) -> QueryResponse:
         ],
     )
 
-    # Fact-specific disputes (FTO / infringement / liability) never get a
-    # retrieval answer. Statutory explainers, including classical-formulation
-    # patent questions, remain eligible for grounded guidance.
-    if safety.is_high_stakes(req.query):
-        logger.info("high-stakes question — forced escalate: %r", req.query)
-        return QueryResponse(
-            answer=safety.ESCALATE_NOTE,
-            citations=[],
-            confidence=Confidence(
-                retrieval_score=top_score,
-                self_confidence=SelfConfidence.low,
-                status=AnswerStatus.escalate,
-            ),
-            jurisdiction_note=mismatch_note(req.query, req.jurisdiction.value),
-            retrieval=retrieval_info,
-            case_notes=notes,
-            doc_context=doc_snips,
-        )
-
     gen = generation.generate(
         req.query, chunks,
         context=req.context,
