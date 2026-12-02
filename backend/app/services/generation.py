@@ -90,6 +90,35 @@ def _escalation() -> Generation:
     return Generation(ESCALATE_ANSWER, [], SelfConfidence.low)
 
 
+def _format_product_context(context: str) -> str:
+    """Format JSON or plain-text formulation context into readable lines."""
+    try:
+        import json
+
+        data = json.loads(context)
+        if isinstance(data, dict):
+            lines = []
+            labels = {
+                "category": "Classified Pathway",
+                "intended_use": "Intended Use",
+                "textual_source": "Textual Source",
+                "active_type": "Active Substance Nature",
+                "dosage_form": "Dosage Form",
+                "key_ingredients": "Key Botanical Ingredients",
+            }
+            for k, label in labels.items():
+                val = data.get(k)
+                if val:
+                    if isinstance(val, list):
+                        val = ", ".join(str(v) for v in val)
+                    lines.append(f"- {label}: {str(val).replace('_', ' ')}")
+            if lines:
+                return "\n".join(lines)
+    except Exception:
+        pass
+    return context
+
+
 def generate(
     query: str,
     chunks: list[RetrievedChunk],
@@ -107,10 +136,11 @@ def generate(
 
     background = ""
     if context:
+        formatted_ctx = _format_product_context(context)
         background = (
-            "Background on the product this question is about (supplied by the "
-            "user; NOT a source of law — the legal answer must still come only "
-            f"from the numbered passages):\n{context}\n\n"
+            "User's classified formulation profile (tailor your explanation to this "
+            "product where relevant; NOT a source of law — every legal rule and "
+            f"citation must come only from the numbered passages):\n{formatted_ctx}\n\n"
         )
     if doc_context:
         joined = "\n".join(f"- {s}" for s in doc_context)

@@ -221,10 +221,33 @@ export default function Classify() {
         setQuickOptions(res.quick_options || []);
 
         if (res.complete && res.formulation_category) {
+          const slots = res.slots || currentSlots;
+          const cat = res.formulation_category;
+          const label = CATEGORY_LABELS[cat] || cat;
           setIsComplete(true);
-          setChatCategory(res.formulation_category);
+          setChatCategory(cat);
           setChatRationale(res.rationale || []);
           setLegalPosture(res.legal_posture || null);
+          try {
+            sessionStorage.setItem(
+              "ayurvidhi_last_classification",
+              JSON.stringify({
+                jurisdiction,
+                formulationCategory: cat,
+                formulationLabel: label,
+                formulationContext: JSON.stringify({
+                  category: label,
+                  textual_source: slots.textual_source,
+                  intended_use: slots.intended_use,
+                  key_ingredients: slots.key_ingredients,
+                  dosage_form: slots.dosage_form,
+                  active_type: slots.active_type,
+                }),
+              }),
+            );
+          } catch {
+            // ignore storage errors
+          }
         }
       } catch (err) {
         setChatError(err.message || "Failed to reach conversational classifier.");
@@ -255,6 +278,11 @@ export default function Classify() {
     setInputText("");
     setChatError(null);
     setShowReport(false);
+    try {
+      sessionStorage.removeItem("ayurvidhi_last_classification");
+    } catch {
+      // ignore storage errors
+    }
   }
 
   // --- Classic Wizard Flow ---

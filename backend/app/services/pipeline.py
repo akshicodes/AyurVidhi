@@ -78,9 +78,49 @@ def run_query(req: QueryRequest, *, use_cache: bool = True) -> QueryResponse:
     return resp
 
 
+_CATEGORY_RETRIEVAL_HINTS: dict[str, str] = {
+    "classical": "classical Ayurvedic formulation traditional knowledge Section 3(p) First Schedule",
+    "proprietary": "proprietary Ayurvedic medicine Section 3(h) Section 3(d) Section 3(e)",
+    "phytopharmaceutical": "phytopharmaceutical standardized botanical extract Chapter IV-A CDSCO",
+    "new_drug": "new drug synthetic chemical entity clinical trials",
+    "ayurveda_aahar": "Ayurveda Aahara FSSAI food supplement regulations",
+    "cosmetic": "Ayurvedic cosmetic Drugs and Cosmetics Rules",
+}
+
+
+def _with_formulation_hint(
+    query: str, category: str | None, context: str | None
+) -> str:
+    """Enrich retrieval query with the user's classified formulation context."""
+    parts = [query]
+    if category:
+        hint = _CATEGORY_RETRIEVAL_HINTS.get(category.strip().lower())
+        if hint:
+            parts.append(hint)
+    if context:
+        try:
+            import json
+
+            ctx = json.loads(context)
+            if isinstance(ctx, dict):
+                for key in ("textual_source", "dosage_form", "active_type"):
+                    val = ctx.get(key)
+                    if val and isinstance(val, str):
+                        parts.append(val.replace("_", " "))
+                herbs = ctx.get("key_ingredients")
+                if isinstance(herbs, list) and herbs:
+                    parts.append(" ".join(str(h) for h in herbs[:5]))
+        except Exception:
+            parts.append(context[:160])
+    return " ".join(parts)
+
+
 def _run_query_uncached(req: QueryRequest) -> QueryResponse:
     retriever = get_retriever()
-    retrieval_query = expand_query(req.query)
+    expanded = expand_query(req.query)
+    retrieval_query = _with_formulation_hint(
+        expanded, req.formulation_category, req.context
+    )
     if retrieval_query != req.query:
         logger.info("query expanded for retrieval: %r", retrieval_query)
     retrieved, top_score = retriever.retrieve(

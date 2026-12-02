@@ -21,16 +21,31 @@ import AnswerSummary from "../components/AnswerSummary";
 import AnswerSkeleton from "../components/Skeleton";
 import styles from "./Result.module.css";
 
+function loadSavedClassification() {
+  try {
+    const raw = sessionStorage.getItem("ayurvidhi_last_classification");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Result() {
   const navigate = useNavigate();
   const location = useLocation();
+  const saved = loadSavedClassification();
 
-  const jurisdiction = location.state?.jurisdiction || "india";
-  const formulationCategory = location.state?.formulationCategory || null;
+  const jurisdiction = location.state?.jurisdiction || saved?.jurisdiction || "india";
+  const formulationCategory =
+    location.state?.formulationCategory || saved?.formulationCategory || null;
   const formulationLabel =
-    location.state?.formulationLabel || formulationCategory || "Not classified";
+    location.state?.formulationLabel ||
+    saved?.formulationLabel ||
+    formulationCategory ||
+    "Not classified";
   const question = location.state?.query || "";
-  const formulationContext = location.state?.formulationContext || null;
+  const formulationContext =
+    location.state?.formulationContext || saved?.formulationContext || null;
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -65,7 +80,7 @@ export default function Result() {
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [question, jurisdiction, formulationCategory]);
+  }, [question, jurisdiction, formulationCategory, formulationContext]);
 
   const escalated = data?.confidence?.status === "escalate";
 
