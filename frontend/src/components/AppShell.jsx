@@ -102,9 +102,6 @@ export default function AppShell({
       {/* ── Footer ── */}
       {!hideFooter && (
         <footer className={styles.footer}>
-          <span>
-            AyurVidhi &middot; <span className="mono">v0.9.0</span> &middot; Smart India Hackathon 2026
-          </span>
           <span>Guidance only &mdash; not legal advice.</span>
         </footer>
       )}

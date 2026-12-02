@@ -364,23 +364,6 @@ export default function Classify() {
           <Icon name="arrowLeft" size={14} />
           Back to Home
         </Button>
-
-        <div className={styles.modeToggle} role="group" aria-label="Mode">
-          <button
-            type="button"
-            className={`${styles.toggleBtn} ${mode === "chat" ? styles.toggleBtnActive : ""}`}
-            onClick={() => setMode("chat")}
-          >
-            Conversational Assistant (AI)
-          </button>
-          <button
-            type="button"
-            className={`${styles.toggleBtn} ${mode === "wizard" ? styles.toggleBtnActive : ""}`}
-            onClick={() => setMode("wizard")}
-          >
-            Step-by-step Wizard
-          </button>
-        </div>
       </div>
 
       {mode === "wizard" && (

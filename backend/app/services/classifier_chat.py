@@ -43,7 +43,8 @@ _KNOWN_HERBS = [
 _DOSAGE_FORMS = [
     "oil", "taila", "thailam", "syrup", "capsule", "tablet", "vati", "gutika",
     "powder", "churna", "decoction", "kwath", "kashayam", "ointment", "cream",
-    "gel", "lotion", "asava", "arishta", "avaleha", "paste", "extract",
+    "gel", "lotion", "scrub", "shampoo", "asava", "arishta", "avaleha",
+    "paste", "extract", "tea", "candy", "cookie",
 ]
 
 LEGAL_POSTURES = {
@@ -98,16 +99,17 @@ YOUR INSTRUCTIONS:
    - key_ingredients: list of herbs/substances identified.
    - dosage_form: e.g. "oil", "syrup", "capsule", "tablet", "powder", "cream", etc.
    - novel_features: short summary of any new processes, modifications, or carriers.
-3. Check if you have enough information to make a definitive classification:
-   - If cosmetic -> complete=true, category="cosmetic".
-   - If food/supplement -> complete=true, category="ayurveda_aahar".
-   - If therapeutic:
-    - If is_classical_text_formula is true and textual_source is provided -> complete=true, category="classical".
-    - If is_classical_text_formula is true but textual_source is missing, keep complete=false and ask which authoritative Ayurvedic text and formulation/verse it follows.
-     - If all_ingredients_textual is true and active_type is crude_herbal (with modified recipe) -> complete=true, category="proprietary".
-     - If active_type is standardized_extract -> complete=true, category="phytopharmaceutical".
-     - If active_type is synthetic_or_nce -> complete=true, category="new_drug".
-     - If critical information is still missing, keep complete=false!
+3. Check if you have enough information to make a definitive classification AND ensure ALL 5 Formulation Passport slots are filled before setting complete=true:
+   - Required slots before complete=true: intended_use, is_classical_text_formula (non-null), active_type, dosage_form, and at least one item in key_ingredients.
+   - If is_classical_text_formula is true and textual_source is missing, keep complete=false and ask which authoritative Ayurvedic text and formulation/verse it follows.
+   - If ANY of those 5 passport slots is still null or empty (e.g., dosage_form is null, key_ingredients is [], active_type is null, or is_classical_text_formula is null), you MUST keep complete=false and ask the user specifically for the next missing slot!
+   - Once all 5 slots are populated:
+     - If cosmetic -> complete=true, category="cosmetic".
+     - If food/supplement -> complete=true, category="ayurveda_aahar".
+     - If therapeutic + is_classical_text_formula=true + textual_source + active_type="crude_herbal" -> complete=true, category="classical".
+     - If therapeutic + active_type="standardized_extract" -> complete=true, category="phytopharmaceutical".
+     - If therapeutic + active_type="synthetic_or_nce" -> complete=true, category="new_drug".
+     - If therapeutic + is_classical_text_formula=false + active_type="crude_herbal" -> complete=true, category="proprietary".
 4. Response formatting:
    - When complete=false:
      - "reply": Warm, professional response acknowledging what the user described and asking the next minimum clarifying question.
@@ -223,10 +225,114 @@ def _extract_slots_rule_based(text: str, current: FormulationSlots) -> Formulati
     )
 
 
+def _missing_passport_prompt(slots: FormulationSlots) -> tuple[str, list[str]] | None:
+    """Return (reply, quick_options) for the next unfilled Formulation Passport slot, or None if 100% complete."""
+    if not slots.intended_use:
+        return (
+            "What is the primary intended use of your formulation — therapeutic/medicinal treatment, "
+            "a food/health supplement (Ayurveda Aahara), or a cosmetic/personal care product?",
+            [
+                "Therapeutic / medicinal",
+                "Food or nutraceutical (Ayurveda Aahara)",
+                "Cosmetic / personal care",
+            ],
+        )
+
+    if slots.is_classical_text_formula is None:
+        herbs_str = ", ".join(slots.key_ingredients) if slots.key_ingredients else "your selected herbs"
+        df_str = f" in {slots.dosage_form} form" if slots.dosage_form else ""
+        return (
+            f"Understood! You are developing a formulation with {herbs_str}{df_str}. "
+            "To determine whether this is a Classical Medicine or a Proprietary / Phytopharmaceutical product, "
+            "is this based on an exact traditional recipe from an authoritative Ayurvedic text "
+            "(e.g. Charaka Samhita, Bhavaprakasha), or is it a novel combination?",
+            [
+                "Exact traditional recipe from authoritative texts",
+                "Modified / new combination of traditional herbs",
+                "Purified / standardized botanical extract",
+                "Cosmetic / topical beauty care",
+            ],
+        )
+
+    if slots.is_classical_text_formula is True and not slots.textual_source:
+        return (
+            "Which authoritative Ayurvedic text does it follow (e.g., Charaka Samhita, Sushruta Samhita, "
+            "Bhavaprakasha), and do you know the formulation or verse reference?",
+            [
+                "Charaka Samhita",
+                "Sushruta Samhita",
+                "Ashtanga Hridaya",
+                "Bhavaprakasha",
+            ],
+        )
+
+    if not slots.active_type:
+        return (
+            "To complete your Formulation Passport, what is the nature of the active substance — "
+            "is it a crude/whole herb preparation (e.g. powder, decoction, taila), "
+            "a purified/standardized botanical extract, or a synthetic/new chemical entity (NCE)?",
+            [
+                "Crude / whole herbs (churna, kwath, taila)",
+                "Purified / standardized botanical extract",
+                "Synthetic molecule / New Chemical Entity (NCE)",
+            ],
+        )
+
+    if not slots.dosage_form:
+        return (
+            "What is the dosage form of your product (e.g., Capsule, Tablet, Oil/Taila, Powder/Churna, Syrup, Cream)?",
+            [
+                "Capsule / Tablet (Vati)",
+                "Oil (Taila)",
+                "Powder (Churna)",
+                "Syrup / Decoction (Kwath)",
+            ],
+        )
+
+    if not slots.key_ingredients:
+        return (
+            "Which specific botanical herbs or active ingredients are used in your formulation?",
+            [
+                "Ashwagandha",
+                "Turmeric (Haridra)",
+                "Triphala",
+                "Guduchi (Giloy)",
+            ],
+        )
+
+    return None
+
+
 def _rule_based_turn(req: ClassifyChatRequest) -> ClassifyChatResponse:
     """High-quality fallback dialogue when Gemini is unavailable."""
     slots = _extract_slots_rule_based(req.message, req.current_slots)
-    
+
+    # If we asked specifically for botanical ingredients and none matched _KNOWN_HERBS, capture user's text
+    if not slots.key_ingredients and req.history:
+        last_assistant = next(
+            (m.content.lower() for m in reversed(req.history) if m.role == "assistant"),
+            "",
+        )
+        if "botanical herbs" in last_assistant or "active ingredients" in last_assistant:
+            raw_herb = req.message.strip()
+            if raw_herb:
+                slots.key_ingredients = [raw_herb.title()]
+
+    # Default to therapeutic if not specified
+    if not slots.intended_use:
+        slots.intended_use = "therapeutic"
+
+    # Ensure 100% of Formulation Passport slots are filled before concluding
+    missing = _missing_passport_prompt(slots)
+    if missing is not None:
+        reply, quick_options = missing
+        return ClassifyChatResponse(
+            reply=reply,
+            quick_options=quick_options,
+            slots=slots,
+            complete=False,
+        )
+
     # Check for cosmetic
     if slots.intended_use == "cosmetic":
         cat = FormulationCategory.cosmetic
@@ -267,11 +373,45 @@ def _rule_based_turn(req: ClassifyChatRequest) -> ClassifyChatResponse:
             legal_posture=LEGAL_POSTURES[cat],
         )
 
-    # Default to therapeutic if not specified
-    if not slots.intended_use:
-        slots.intended_use = "therapeutic"
+    # Active substance nature determines phytopharmaceutical & new drug
+    if slots.active_type == "standardized_extract":
+        cat = FormulationCategory.phytopharmaceutical
+        return ClassifyChatResponse(
+            reply=(
+                "Because your active ingredient is a purified/standardised botanical extract, "
+                "this product qualifies as a Phytopharmaceutical Drug under the CDSCO framework."
+            ),
+            quick_options=[],
+            slots=slots,
+            complete=True,
+            formulation_category=cat,
+            rationale=[
+                "Active is a standardized botanical extract or fraction with defined chemical markers.",
+                "Differs from crude traditional whole-herb formulations.",
+                "Requires safety and clinical evaluation under Chapter IV-A of Drugs and Cosmetics Rules.",
+            ],
+            legal_posture=LEGAL_POSTURES[cat],
+        )
+    if slots.active_type == "synthetic_or_nce":
+        cat = FormulationCategory.new_drug
+        return ClassifyChatResponse(
+            reply=(
+                "Because this includes an isolated synthetic molecule or new chemical entity, "
+                "it is regulated as a New Drug requiring full clinical trials."
+            ),
+            quick_options=[],
+            slots=slots,
+            complete=True,
+            formulation_category=cat,
+            rationale=[
+                "Contains synthetic molecule or new chemical entity outside First Schedule texts.",
+                "Full patentability potential as a new chemical substance.",
+                "Mandatory pre-clinical toxicology and clinical trial approval required.",
+            ],
+            legal_posture=LEGAL_POSTURES[cat],
+        )
 
-    # If classical formula confirmed
+    # If classical formula confirmed (with textual source and crude_herbal active)
     if slots.is_classical_text_formula is True and slots.textual_source:
         cat = FormulationCategory.classical
         return ClassifyChatResponse(
@@ -291,87 +431,23 @@ def _rule_based_turn(req: ClassifyChatRequest) -> ClassifyChatResponse:
             legal_posture=LEGAL_POSTURES[cat],
         )
 
-    # If classical formula is known to be false (modified/new recipe)
-    if slots.is_classical_text_formula is False:
-        if slots.active_type == "standardized_extract":
-            cat = FormulationCategory.phytopharmaceutical
-            return ClassifyChatResponse(
-                reply=(
-                    "Because your active ingredient is a purified/standardised botanical extract, "
-                    "this product qualifies as a Phytopharmaceutical Drug under the CDSCO framework."
-                ),
-                quick_options=[],
-                slots=slots,
-                complete=True,
-                formulation_category=cat,
-                rationale=[
-                    "Active is a standardized botanical extract or fraction with defined chemical markers.",
-                    "Differs from crude traditional whole-herb formulations.",
-                    "Requires safety and clinical evaluation under Chapter IV-A of Drugs and Cosmetics Rules.",
-                ],
-                legal_posture=LEGAL_POSTURES[cat],
-            )
-        elif slots.active_type == "synthetic_or_nce":
-            cat = FormulationCategory.new_drug
-            return ClassifyChatResponse(
-                reply=(
-                    "Because this includes an isolated synthetic molecule or new chemical entity, "
-                    "it is regulated as a New Drug requiring full clinical trials."
-                ),
-                quick_options=[],
-                slots=slots,
-                complete=True,
-                formulation_category=cat,
-                rationale=[
-                    "Contains synthetic molecule or new chemical entity outside First Schedule texts.",
-                    "Full patentability potential as a new chemical substance.",
-                    "Mandatory pre-clinical toxicology and clinical trial approval required.",
-                ],
-                legal_posture=LEGAL_POSTURES[cat],
-            )
-        else:
-            cat = FormulationCategory.proprietary
-            return ClassifyChatResponse(
-                reply=(
-                    "All your ingredients originate from authoritative Ayurvedic texts, but your formula/proportions "
-                    "represent a new combination. This is classified as a Patent or Proprietary Ayurvedic Medicine."
-                ),
-                quick_options=[],
-                slots=slots,
-                complete=True,
-                formulation_category=cat,
-                rationale=[
-                    "All active botanical ingredients are recognized in First Schedule authoritative texts.",
-                    "The combination, proportions, or vehicle represent a new formulation.",
-                    "Regulated under Section 3(h) of the Drugs and Cosmetics Act as a proprietary medicine.",
-                ],
-                legal_posture=LEGAL_POSTURES[cat],
-            )
-
-    # Need more details to decide between Classical vs Proprietary vs Phytopharmaceutical
-    herbs_str = ", ".join(slots.key_ingredients) if slots.key_ingredients else "your selected herbs"
-    df_str = f" in {slots.dosage_form} form" if slots.dosage_form else ""
-    source_follow_up = (
-        " Which authoritative Ayurvedic text does it follow, and do you know the formulation or verse reference?"
-        if slots.is_classical_text_formula is True and not slots.textual_source
-        else ""
-    )
+    # Otherwise modified/new recipe with crude_herbal
+    cat = FormulationCategory.proprietary
     return ClassifyChatResponse(
         reply=(
-            f"Understood! You are developing a formulation with {herbs_str}{df_str}. "
-            "To determine whether this is a Classical Medicine (governed by traditional knowledge) or "
-            "a Proprietary / Phytopharmaceutical product, is this based on an exact traditional recipe "
-            "from an authoritative Ayurvedic text (e.g. Charaka Samhita, Bhavaprakasha), or is it a novel combination?"
-            f"{source_follow_up}"
+            "All your ingredients originate from authoritative Ayurvedic texts, but your formula/proportions "
+            "represent a new combination. This is classified as a Patent or Proprietary Ayurvedic Medicine."
         ),
-        quick_options=[
-            "Exact traditional recipe from authoritative texts",
-            "Modified / new combination of traditional herbs",
-            "Purified / standardized botanical extract",
-            "Cosmetic / topical beauty care",
-        ],
+        quick_options=[],
         slots=slots,
-        complete=False,
+        complete=True,
+        formulation_category=cat,
+        rationale=[
+            "All active botanical ingredients are recognized in First Schedule authoritative texts.",
+            "The combination, proportions, or vehicle represent a new formulation.",
+            "Regulated under Section 3(h) of the Drugs and Cosmetics Act as a proprietary medicine.",
+        ],
+        legal_posture=LEGAL_POSTURES[cat],
     )
 
 
@@ -417,6 +493,15 @@ def chat_classify(req: ClassifyChatRequest) -> ClassifyChatResponse:
                 category_enum = None
 
         complete = bool(data.get("complete", False)) and category_enum is not None
+        missing = _missing_passport_prompt(slots)
+        if complete and missing is not None:
+            reply, quick_options = missing
+            return ClassifyChatResponse(
+                reply=reply,
+                quick_options=quick_options,
+                slots=slots,
+                complete=False,
+            )
 
         return ClassifyChatResponse(
             reply=str(data.get("reply") or "Please provide more details on your formulation."),

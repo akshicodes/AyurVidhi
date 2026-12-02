@@ -24,7 +24,7 @@ def test_conversational_intake_first_turn():
 
 def test_conversational_intake_cosmetic():
     req = ClassifyChatRequest(
-        message="We are producing an organic face cream and shampoo for skin glow",
+        message="We are producing an organic aloe vera face cream with crude herbs, modified recipe for skin glow",
         history=[],
         current_slots=FormulationSlots(),
     )
@@ -50,10 +50,21 @@ def test_conversational_intake_classical():
         ),
     )
     res = chat_classify(req)
-    assert res.complete is True
-    assert res.formulation_category == FormulationCategory.classical
+    assert res.complete is False
     assert res.slots.textual_source == "Charaka Samhita"
-    assert "Section 3(p)" in res.legal_posture
+    assert res.slots.active_type is None
+    assert "active substance" in res.reply.lower()
+
+    req_active = ClassifyChatRequest(
+        message="Crude / whole herbs (churna, kwath, taila)",
+        history=[],
+        current_slots=res.slots,
+    )
+    res2 = chat_classify(req_active)
+    assert res2.complete is True
+    assert res2.formulation_category == FormulationCategory.classical
+    assert res2.slots.active_type == "crude_herbal"
+    assert "Section 3(p)" in res2.legal_posture
 
 
 def test_classical_confirmation_requests_text_source():
@@ -75,7 +86,7 @@ def test_classical_confirmation_requests_text_source():
 
 def test_conversational_intake_phytopharmaceutical():
     req = ClassifyChatRequest(
-        message="It is a modified custom formula with a standardized botanical extract and marker compound",
+        message="It is a modified custom capsule formula of turmeric with a standardized botanical extract and marker compound",
         history=[],
         current_slots=FormulationSlots(
             intended_use="therapeutic",
@@ -87,11 +98,36 @@ def test_conversational_intake_phytopharmaceutical():
     assert res.formulation_category == FormulationCategory.phytopharmaceutical
 
 
+def test_missing_slots_ask_until_100_percent():
+    req = ClassifyChatRequest(
+        message="It is a modified custom formula with crude herbal powder",
+        history=[],
+        current_slots=FormulationSlots(
+            intended_use="therapeutic",
+            is_classical_text_formula=False,
+        ),
+    )
+    res = chat_classify(req)
+    assert res.complete is False
+    assert "botanical herbs" in res.reply.lower()
+
+    res2 = chat_classify(
+        ClassifyChatRequest(
+            message="Ashwagandha",
+            history=[ChatMessage(role="assistant", content=res.reply)],
+            current_slots=res.slots,
+        )
+    )
+    assert res2.complete is True
+    assert res2.formulation_category == FormulationCategory.proprietary
+    assert "Ashwagandha" in res2.slots.key_ingredients
+
+
 def test_classify_chat_http_endpoint(client):
     resp = client.post(
         "/classify/chat",
         json={
-            "message": "We have formulated an herbal face scrub and cleansing lotion",
+            "message": "We have formulated a modified herbal aloe vera cleansing lotion with crude herbs",
             "history": [],
             "current_slots": {},
         },
